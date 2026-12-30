@@ -87,6 +87,7 @@ input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--b
 <div id="app"></div><nav id="tabs"></nav><div id="sheetWrap"></div><div id="toast"></div>
 <datalist id="pl"><option value="4000"><option value="6500"><option value="7500"></datalist>
 <script>
+try{if(localStorage.getItem("ajmass-v2"))location.replace("app.html")}catch(e){}
 const ROOMS={"F1":[1,2,3,4,5],"F2":[6],"F3":[7,8,9,10],"F4":[11,12,13],"F5":[14,15,16,17,18],"S1":[19,20,21,22],"S2":[23],"S3":[24,25,26,27],"S4":[28,29,30,31],"S5":[32,33,34],"S6":[35,36,37,38,39],"S7":[40],"S8":[41,42],"T1":[43,44,45,46,47,48],"T2":[49,50,51,52,53]};
 const INIT=Object.entries(ROOMS).flatMap(([room,ns])=>ns.map(n=>({n,room,name:"",phone:"",rent:0,paid:0,due:""})));
 let beds=INIT.map(b=>({...b})),exp=0,log=[],tab="rooms",room=null,cur=null,doc=null,timer=null,armed=null,status="",fl="all",qs="";
@@ -190,7 +191,7 @@ async function sync(){
  if(!cfg)return;if(!cfg.url){status="This phone only";keep();if(!cur&&!typing())render();return}
  if(busy){again=true;return}busy=true;status="Syncing…";const sb=$("syncBtn");if(sb)sb.textContent=status;
  const sent=changes();
- try{const d=await call(cfg,{action:"sync",...sent});apply(d,sent);status="Synced ✓";
+ try{const d=await call(cfg,{action:"sync",...sent});apply(d,sent);if(d.v===2&&!dirty()){keep();location.replace("app.html");return}status="Synced ✓";
   if((d.conflicts||[]).length)toast("Bed "+d.conflicts.join(", ")+" was changed in the sheet. Showing the sheet version, please re-enter.",7000);else if(sent.beds.length||sent.logs.length||sent.exp!==null)toast("Saved to sheet ✓")}
  catch(e){again=false;status=dirty()?"Not saved, tap to retry":"Sync failed, retry";toast(e.message,5000)}
  busy=false;keep();if(!cur&&!typing())render();else if($("syncBtn"))$("syncBtn").textContent=status;
@@ -200,7 +201,7 @@ function vSetup(){return `<div class="setup"><h2>Open AJ Mass</h2><div class="su
 document.addEventListener("submit",async e=>{if(e.target.id!="cf")return;e.preventDefault();const c={url:$("cu").value.trim(),key:$("ck").value.trim()},er=$("app").querySelector(".err");
  if(!/^https:\/\/script\.google\.com\/(a\/)?macros\/[\w./-]+\/exec$/.test(c.url)){er.textContent="That link should start with https://script.google.com/ and end with /exec";return}
  er.textContent="Connecting…";
- try{const d=await call(c,{action:"sync",beds:[],logs:[],exp:null});beds=d.beds.map(cleanBed);log=d.log.map(cleanLog);exp=Number(d.exp)||0;base=copy({beds,log,exp});cfg=c;status="Synced ✓";keep();render()}catch(x){er.textContent=x.message}});
+ try{const d=await call(c,{action:"sync",beds:[],logs:[],exp:null});beds=d.beds.map(cleanBed);log=d.log.map(cleanLog);exp=Number(d.exp)||0;base=copy({beds,log,exp});cfg=c;status="Synced ✓";keep();if(d.v===2){location.replace("app.html");return}render()}catch(x){er.textContent=x.message}});
 document.addEventListener("click",e=>{const t=e.target,c=s=>t.closest&&t.closest(s),g=i=>$(i);
  let x;
  if(t.id=="syncBtn"){sync();return}
