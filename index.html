@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AJ Mass – Room Manager</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0F1B33"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--y:#F5C04A;--ink:#141a2e;--bg:#F0F1F6;--card:#fff;--tx:#1c1c1e;--mut:#7c7c82;--bd:#e5e5ea;--ac:#1F4E78;--grn:#1f9d55;--grnbg:#e6f6ec;--amb:#b26a00;--ambbg:#fff1d6;--red:#d93025;--redbg:#fdeceb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0a1225;--card:#12203b;--tx:#f4f5f8;--mut:#9fb0cf;--bd:#22335a;--ac:#F5C04A;--grn:#4cd080;--grnbg:#12301f;--amb:#f5b84a;--ambbg:#3a2c0d;--red:#ff6b61;--redbg:#3a1a1c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0a1225;--card:#12203b;--tx:#f4f5f8;--mut:#9fb0cf;--bd:#22335a;--ac:#F5C04A;--grn:#4cd080;--grnbg:#12301f;--amb:#f5b84a;--ambbg:#3a2c0d;--red:#ff6b61;--redbg:#3a1a1c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
+#app{max-width:520px;margin:0 auto;padding:12px 14px 96px}
+.top{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 12px}.hn{font-size:24px;font-weight:800;letter-spacing:2px;color:var(--ac)}.hs{font-size:12px;color:var(--mut)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sc{background:var(--card);border-radius:14px;padding:10px 12px}.sc span{font-size:12px;color:var(--mut)}.sc b{display:block;font-size:20px;margin-top:2px}.sc.red b{color:var(--red)}.sc.amb b{color:var(--amb)}
+.sec{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin:18px 4px 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rc{background:var(--card);border:0;border-radius:16px;padding:14px;text-align:left;font:inherit;color:var(--tx);cursor:pointer}
+.rc b{font-size:20px}.rc small{display:block;color:var(--mut);margin-top:2px}.dots{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0 8px}
+.dt{width:14px;height:14px;border-radius:4px}.dt.paid{background:var(--grn)}.dt.due{background:var(--amb)}.dt.vac{background:transparent;border:2px dashed var(--red)}
+.tag{font-size:12px;font-weight:700}.tag.r{color:var(--red)}.tag.g{color:var(--grn)}.tag.a{color:var(--amb)}
+.back{background:none;border:0;color:var(--ac);font:inherit;font-size:16px;padding:6px 0;cursor:pointer}
+h2{margin:4px 2px 2px;font-size:26px}.sub{color:var(--mut);margin:0 2px 12px}
+.bc{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px;width:100%;border:0;text-align:left;font:inherit;color:var(--tx);cursor:pointer}
+.bc.vac{border:2px dashed var(--red);background:var(--redbg)}
+.bn{flex:none;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--bg)}
+.bc.paid .bn{background:var(--grnbg);color:var(--grn)}.bc.due .bn{background:var(--ambbg);color:var(--amb)}.bc.vac .bn{background:var(--card);color:var(--red)}
+.bm{flex:1;min-width:0}.nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bc.vac .nm{color:var(--red);letter-spacing:1px}
+.ln{font-size:12px;color:var(--mut)}.pb{height:6px;border-radius:3px;background:var(--bd);margin:6px 0 4px;overflow:hidden}.pb i{display:block;height:100%;background:var(--grn)}
+.br{text-align:right;flex:none}.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px}
+.chip.paid{background:var(--grnbg);color:var(--grn)}.chip.due{background:var(--ambbg);color:var(--amb)}.chip.vac{background:var(--redbg);color:var(--red)}
+.dc{font-size:12px;margin-top:4px;font-weight:600}.dc.o{color:var(--red)}.dc.t{color:var(--amb)}.dc.u{color:var(--ac)}.dc.n{color:var(--mut);font-weight:400}
+#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:0 14px calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none}
+#tabs .pill{pointer-events:auto;display:flex;flex:1;max-width:400px;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(14px);border:1px solid var(--bd);border-radius:30px;padding:5px}
+#tabs .pill button{flex:1;background:none;border:0;border-radius:24px;padding:7px 0;font:inherit;font-size:11px;color:var(--mut);cursor:pointer}
+#tabs .pill button span{display:block;font-size:19px}#tabs .pill button.on{background:var(--bd);color:var(--tx);font-weight:700}
+#tabs .fab{pointer-events:auto;flex:none;width:58px;height:58px;border-radius:50%;border:0;background:var(--y);color:var(--ink);font-size:30px;font-weight:700;cursor:pointer;align-self:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#sheetWrap{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:none;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
+.sh{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:800}.sheet label{display:block;font-size:12px;color:var(--mut);margin:10px 0 3px}
+input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.bt{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:700;background:var(--bg);color:var(--tx);cursor:pointer;text-decoration:none}.bt.p{background:var(--ac);color:var(--card)}.bt.g{background:var(--grn);color:#fff}.bt.x{color:var(--red)}
+.note{border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}.note.vac{background:var(--redbg);color:var(--red)}.note.due{background:var(--ambbg);color:var(--amb)}.note.paid{background:var(--grnbg);color:var(--grn)}
+.card{background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px}.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)}.kv:last-child{border:0}
+.lf{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lf .w{grid-column:1/-1}.empty{color:var(--mut);text-align:center;padding:24px}
+.ob{height:8px;border-radius:4px;background:var(--bd);margin-top:10px;overflow:hidden}.ob i{display:block;height:100%;background:var(--grn)}
+.srch{margin-bottom:8px;border-radius:12px;background:var(--card)}.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chp{flex:none;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;background:var(--card);color:var(--tx);cursor:pointer}.chp.on{background:var(--ac);color:var(--card)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:#1c1c1e;color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:40}
+.rc{transition:transform .1s}.rc:active,.bc:active{transform:scale(.98)}
+.gr{color:var(--mut);margin:4px 2px 0}.hl{font-size:28px;font-weight:800;margin:2px 2px 14px}
+.hero{background:var(--y);color:var(--ink);border-radius:28px;padding:16px}
+.hr1{display:flex;justify-content:space-between;align-items:center;font-weight:700}.pl{background:rgba(20,26,46,.1);border-radius:999px;padding:6px 12px;font-size:13px}
+.hl2{margin-top:14px;font-weight:700}.big{font-size:44px;font-weight:800;line-height:1.1;margin:2px 0 12px}
+.ink{background:var(--ink);color:var(--y);border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer}
+.hr2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(20,26,46,.2)}
+.hr2>div{display:flex;gap:10px;align-items:center}.hr2 span{display:block;font-size:13px}.hr2 b{font-size:19px}
+.cc{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-weight:800;flex:none}.cc.g{background:#2e9e5b}.cc.r{background:#c8414b}.gt{color:#176b3a}.rt{color:#a4262f}
+.net{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.5);border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:700}
+.qc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.qc button{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:12px;font:inherit;color:var(--tx);text-align:left;cursor:pointer}
+.qc i{font-style:normal;width:38px;height:38px;border-radius:50%;background:var(--bd);display:flex;align-items:center;justify-content:center;flex:none}.qc div{flex:1}.qc b{display:block}.qc small{color:var(--mut)}.qc u{text-decoration:none;color:var(--mut);font-size:20px}
+.rem{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:12px 14px;margin-bottom:12px}.rt1{font-weight:700;margin-bottom:6px}.rt1 em{font-style:normal;background:var(--bd);border-radius:999px;padding:1px 8px;font-size:12px;margin-left:4px}
+.ri{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--bd);padding:10px 0;font:inherit;color:var(--tx);text-align:left;cursor:pointer}.ri small{display:block;color:var(--mut)}.ri span{font-weight:800;color:var(--red)}
+.top{justify-content:flex-start;align-items:center;gap:12px;background:linear-gradient(135deg,#0F1B33,#1d3560);border:1px solid #F2B134;border-radius:18px;padding:10px 14px;margin:4px 0 12px}
+.tb{flex:1;min-width:0}.top .hn{font-size:24px;line-height:1.1;letter-spacing:3px;background:linear-gradient(180deg,#FFE066,#FF9F1C);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#FFB300}
+.hs2{font-size:12px;color:#C9D2E3;letter-spacing:2px;text-transform:uppercase}.top .hs{color:#C9D2E3;text-align:right}
+.hero{position:relative;overflow:hidden}.hero>*:not(.wm){position:relative}.wm{position:absolute;right:-26px;top:28px;opacity:.14;pointer-events:none}
+.rc{border-top:3px solid #F2B134}
+
+:root{--F:#1f62d6;--S:#7a3fc4;--T:#0b7a75;--mut:#5a6178;--bg:#eceffa;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--F:#7fb0ff;--S:#c49bff;--T:#4fd3c8;--mut:#a9b8d6;--bg:#0a1225;--on:#0a1225}}
+:root[data-theme="dark"]{--F:#7fb0ff;--S:#c49bff;--T:#4fd3c8;--mut:#a9b8d6;--bg:#0a1225;--on:#0a1225}
+:root{--fc:var(--F)}.fF{--fc:var(--F)}.fS{--fc:var(--S)}.fT{--fc:var(--T)}
+.top{padding:14px 16px;border-width:2px;border-radius:22px}.top svg{width:68px;height:68px;flex:none}.top .hn{font-size:28px}
+.sec[class*=" f"]{color:var(--fc);font-size:17px;text-transform:none;letter-spacing:0}
+.rc{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;border-top:0;padding:0 14px 14px;overflow:hidden}
+.rc>b{display:block;margin:0 -14px 10px;padding:9px 14px;background:var(--fc);color:var(--on);font-size:18px}
+.dt{width:20px;height:16px}
+.rh{background:var(--fc);color:var(--on);border-radius:18px;padding:12px 16px;margin:4px 0 12px}.rh .sub{color:inherit;margin:0}.rh h2{margin:0}
+.bc.paid .bn{background:var(--grn);color:var(--on)}.bc.due .bn{background:var(--amb);color:var(--on)}.bc.vac .bn{background:var(--red);color:var(--on)}
+.qc button:first-child{background:var(--redbg);border-color:var(--red)}.qc button:last-child{background:var(--ambbg);border-color:var(--amb)}.qc small,.qc u{color:var(--tx)}.qc i{background:var(--card)}
+#tabs .pill{background:#0F1B33;border-color:#F2B134}#tabs .pill button{color:#dbe4f5}#tabs .pill button.on{background:var(--y);color:var(--ink)}
+.chp.on{background:var(--y);color:var(--ink)}
+.sync{background:none;border:1px solid #F2B134;color:#fff;border-radius:999px;padding:8px 12px;font:inherit;font-size:12px;cursor:pointer}.setup{background:var(--card);border-radius:20px;padding:18px}.setup label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}.err{color:var(--red);font-weight:600;margin-top:10px}.top .hn{font-size:24px}.top svg{width:58px;height:58px}
+</style></head><body>
+<div id="app"></div><nav id="tabs"></nav><div id="sheetWrap"></div><div id="toast"></div>
+<datalist id="pl"><option value="4000"><option value="6500"><option value="7500"></datalist>
+<script>
+const ROOMS={"F1":[1,2,3,4,5],"F2":[6],"F3":[7,8,9,10],"F4":[11,12,13],"F5":[14,15,16,17,18],"S1":[19,20,21,22],"S2":[23],"S3":[24,25,26,27],"S4":[28,29,30,31],"S5":[32,33,34],"S6":[35,36,37,38,39],"S7":[40],"S8":[41,42],"T1":[43,44,45,46,47,48],"T2":[49,50,51,52,53]};
+const INIT=Object.entries(ROOMS).flatMap(([room,ns])=>ns.map(n=>({n,room,name:"",phone:"",rent:0,paid:0,due:""})));
+let beds=INIT.map(b=>({...b})),exp=0,log=[],tab="rooms",room=null,cur=null,doc=null,timer=null,armed=null,status="",fl="all",qs="";
+const $=i=>document.getElementById(i);
+const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+const occ=b=>Number(b.rent)>0,miss=b=>occ(b)?Math.max(Number(b.rent)-Number(b.paid||0),0):0;
+const cls=b=>!occ(b)?"vac":miss(b)>0?"due":"paid";
+const lbl=b=>!occ(b)?"Vacant":miss(b)==0?"Paid":Number(b.paid)>0?"Part paid":"Not paid";
+const today=()=>new Date().toLocaleDateString("en-CA");
+const fd=d=>new Date(d+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+function dueInfo(b){if(!miss(b))return null;if(!b.due)return{t:"No pay date",c:"n"};const t=today();return b.due<t?{t:"Overdue · was "+fd(b.due),c:"o"}:b.due==t?{t:"Pays today",c:"t"}:{t:"Will pay "+fd(b.due),c:"u"}}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const twice=(k,el,l)=>{if(armed==k){armed=null;return true}armed=k;const o=el.textContent;el.textContent=l;setTimeout(()=>{if(armed==k){armed=null;el.textContent=o}},4000);return false};
+function bedCard(b){const di=dueInfo(b),c=cls(b);
+ return `<button class="bc ${c}" data-bed="${b.n}"><div class="bn">${b.n}</div><div class="bm"><div class="nm">${occ(b)?esc(b.name||"(no name)"):"VACANT"}</div>`+
+ (occ(b)?`<div class="ln">${inr(b.rent)} per month · paid ${inr(b.paid)}</div><div class="pb"><i style="width:${Math.min(100,Math.round((b.paid||0)/b.rent*100))}%"></i></div>`:`<div class="ln">Free bed · tap to fill</div>`)+
+ `</div><div class="br"><span class="chip ${c}">${lbl(b)}</span>${occ(b)&&miss(b)?`<div class="ln" style="margin-top:4px">Due ${inr(miss(b))}</div>`:""}${di?`<div class="dc ${di.c}">${di.t}</div>`:""}</div></button>`}
+function roomCard(r){const bs=beds.filter(b=>b.room==r),fr=bs.filter(b=>!occ(b)).length,dm=bs.reduce((s,b)=>s+miss(b),0);
+ return `<button class="rc f${esc(r[0])}" data-room="${esc(r)}"><b>Room ${esc(r)}</b><small>${bs.length-fr} of ${bs.length} filled</small><div class="dots">${bs.map(b=>`<span class="dt ${cls(b)}"></span>`).join("")}</div><span class="tag ${fr?"r":"g"}">${fr?fr+" bed"+(fr>1?"s":"")+" free":"Full"}</span>${dm?`<div class="tag a">${inr(dm)} due</div>`:""}</button>`}
+function roomsList(){
+ if(qs.trim()){const q=qs.trim().toLowerCase(),L=beds.filter(b=>String(b.n)==q||(b.name||"").toLowerCase().includes(q)||(b.phone||"").includes(q));
+  return L.length?`<div class="sec">${L.length} found</div>`+L.map(b=>bedCard(b).replace('<div class="nm">','<div class="nm">Room '+esc(b.room)+" · ")).join(""):'<div class="empty">No tenant found</div>'}
+ const F={F:"First floor",S:"Second floor",T:"Third floor"},names=[...new Set(beds.map(b=>b.room))];names.forEach(r=>F[r[0]]??="Other rooms "+esc(r[0]));let h="";
+ for(const k of Object.keys(F)){const rs=names.filter(r=>r[0]==k&&(fl=="all"||beds.some(b=>b.room==r&&(fl=="free"?!occ(b):miss(b)>0))));if(!rs.length)continue;
+  const fb=beds.filter(b=>b.room[0]==k),f=fb.filter(occ).length;
+  h+=`<div class="sec f${k}">${F[k]} · ${f}/${fb.length} filled</div><div class="grid">${rs.map(roomCard).join("")}</div>`}
+ return h||'<div class="empty">Nothing to show here</div>'}
+function vRooms(){
+ const o=beds.filter(occ),m=o.reduce((s,b)=>s+miss(b),0),ex=o.reduce((s,b)=>s+Number(b.rent),0),col=ex-m,pc=Math.round(o.length/beds.length*100);
+ const h=new Date().getHours(),gr=h<12?"Good Morning!":h<17?"Good Afternoon!":"Good Evening!",mon=new Date().toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+ const dl=beds.filter(b=>miss(b)>0&&b.due&&b.due<=today()).sort((a,b)=>a.due.localeCompare(b.due)),nd=beds.filter(b=>miss(b)>0).length,fr=beds.length-o.length;
+ return `<div class="gr">${gr}</div><div class="hl">Fill. Collect. Grow.</div>
+ <div class="hero"><svg class="wm" viewBox="0 0 200 200" width="170" height="170" role="img" aria-label="AJ Mass logo"><polygon points="100,8 180,54 180,146 100,192 20,146 20,54" fill="none" stroke="#F2B134" stroke-width="10" stroke-linejoin="round"/><polyline points="56,92 100,58 144,92" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><text x="66" y="156" text-anchor="middle" font-family="Arial Narrow,Arial,sans-serif" font-weight="700" font-size="64" fill="#F2B134">A</text><text x="134" y="156" text-anchor="middle" font-family="Arial Narrow,Arial,sans-serif" font-weight="700" font-size="64" fill="#F2B134">M</text></svg><div class="hr1"><span>📅 ${mon}</span><span class="pl">This month</span></div><div class="hl2">Rent due</div><div class="big">${inr(m)}</div><button class="ink" data-tab="dues">View all dues</button>
+ <div class="hr2"><div><i class="cc g">↓</i><div><span>Collected</span><b class="gt">${inr(col)}</b></div></div><div><i class="cc r">↑</i><div><span>Expenses</span><b class="rt">${inr(exp)}</b></div></div></div>
+ <div class="net"><span>🛏️ Occupancy</span><b>${o.length}/${beds.length} · ${pc}%</b></div></div>
+ <div class="qc"><button data-fl="free" data-go="1"><i>🛏️</i><div><b>Free beds</b><small>${fr} to fill</small></div><u>›</u></button><button data-tab="dues"><i>💰</i><div><b>Dues</b><small>${nd} tenants</small></div><u>›</u></button></div>
+ <div class="rem"><div class="rt1">🔔 Reminders <em>${dl.length}</em></div>${dl.length?dl.slice(0,3).map(b=>`<button class="ri" data-bed="${b.n}"><div><b>${esc(b.name)}</b><small>Room ${esc(b.room)} · Bed ${b.n} · ${b.due<today()?"overdue since":"pays today"} ${fd(b.due)}</small></div><span>${inr(miss(b))}</span></button>`).join(""):'<div class="ln" style="padding:6px 0">No payments due today or overdue.</div>'}</div>
+ <input id="q" class="srch" type="search" placeholder="Search tenant name, phone or bed no." value="${esc(qs)}">
+ <div class="chips">${[["all","All rooms"],["free","Free beds"],["due","Rent due"]].map(([k,t])=>`<button class="chp ${fl==k?"on":""}" data-fl="${k}">${t}</button>`).join("")}</div>
+ <div id="rl">${roomsList()}</div>`}
+function openFree(){const F=beds.filter(b=>!occ(b));
+ $("sheetWrap").innerHTML=`<div class="sheet"><div class="sh"><span>Fill a free bed</span><button class="bt" data-close="1">✕</button></div><div class="ln" style="margin:6px 0 10px">${F.length} beds free. Tap one to add the new tenant.</div><div class="btns" style="margin-top:0">${F.length?F.map(b=>`<button class="bt" data-bed="${b.n}">${esc(b.room)} · ${b.n}</button>`).join(""):"All beds are filled 🎉"}</div></div>`;$("sheetWrap").style.display="flex"}
+function toast(m,ms){const t=$("toast");t.textContent=m;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,ms||1600)}
+function vRoom(){const bs=beds.filter(b=>b.room==room),fr=bs.filter(b=>!occ(b)).length;
+ return `<button class="back" data-back="1">‹ All rooms</button><div class="rh f${esc(room[0])}"><h2>Room ${esc(room)}</h2><div class="sub">${bs.length-fr} of ${bs.length} beds filled · ${fr?fr+" free":"no free beds"} · ${inr(bs.reduce((s,b)=>s+miss(b),0))} due</div></div>`+bs.map(bedCard).join("")}
+function vDues(){const L=beds.filter(b=>miss(b)>0).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")),t=L.reduce((s,b)=>s+miss(b),0);
+ return `<h2>Dues</h2><div class="sub">${L.length} tenants · ${inr(t)} still to collect. Sorted by pay date.</div>`+(L.length?L.map(b=>bedCard(b).replace('class="bm"','class="bm"').replace(/<div class="nm">/,`<div class="nm">Room ${esc(b.room)} · `)).join(""):'<div class="empty">Everyone has paid 🎉</div>')}
+function vDaily(){const L=[...log].sort((a,b)=>b.date.localeCompare(a.date));
+ return `<h2>Daily log</h2><div class="sub">Beds filled and free are saved automatically with each entry.</div><div class="card"><div class="lf"><div><label>Date</label><input id="ld" type="date" value="${today()}"></div><div><label>Collected today ₹</label><input id="lc" type="number" min="0"></div><div><label>Spent today ₹</label><input id="le" type="number" min="0"></div><div><label>Enquiries</label><input id="lq" type="number" min="0"></div><div><label>Visits</label><input id="lv" type="number" min="0"></div><div><label>Joined</label><input id="lj" type="number" min="0"></div><div class="w"><label>Notes</label><input id="ln"></div></div><div class="btns"><button class="bt p" id="logSave">Save today</button></div></div>`+
+ (L.length?L.map(e=>`<div class="card"><div class="kv"><b>${fd(e.date)} ${e.date.slice(0,4)}</b><button class="bt x" data-ld="${esc(e.date)}">Delete</button></div><div class="kv"><span>Occupied / free</span><span>${e.occ} / ${e.vac}</span></div><div class="kv"><span>Rent due that day</span><span>${inr(e.missing)}</span></div><div class="kv"><span>Collected / spent</span><span>${inr(e.collected)} / ${inr(e.spent)}</span></div><div class="kv"><span>Enquiries · visits · joined</span><span>${e.enq||0} · ${e.visits||0} · ${e.joined||0}</span></div><div class="kv"><span>Free beds</span><span style="text-align:right;max-width:60%">${esc((e.vacBeds||[]).join(", "))}</span></div>${e.notes?`<div class="ln" style="margin-top:6px">${esc(e.notes)}</div>`:""}</div>`).join(""):'<div class="empty">No daily records yet.</div>')}
+function vSum(){const o=beds.filter(occ),ex=o.reduce((s,b)=>s+Number(b.rent),0),col=o.reduce((s,b)=>s+Number(b.paid||0),0),avg=o.length?ex/o.length:0,be=avg?Math.ceil(exp/avg):0;
+ return `<h2>Summary</h2><div class="sub">This month</div><div class="card"><div class="kv"><span>Occupied beds</span><b>${o.length} / ${beds.length}</b></div><div class="kv"><span>Free beds</span><b>${beds.length-o.length}</b></div><div class="kv"><span>Expected rent</span><b>${inr(ex)}</b></div><div class="kv"><span>Collected so far</span><b>${inr(col)}</b></div><div class="kv"><span>Still to collect</span><b style="color:var(--amb)">${inr(ex-col)}</b></div><div class="kv"><span>Monthly expenses</span><b>${inr(exp)}</b></div><div class="kv"><span>Expected surplus</span><b style="color:${ex-exp<0?"var(--red)":"var(--grn)"}">${inr(ex-exp)}</b></div><div class="kv"><span>Break-even tenants</span><b>${be} (${o.length>=be?o.length-be+" above":be-o.length+" short"})</b></div></div>
+ <div class="card"><label class="ln">Monthly expenses ₹</label><input id="exp" type="number" min="0" value="${exp}"></div>
+ <div class="card"><b>New month</b><div class="ln">Sets every tenant’s “paid” back to 0 and clears pay dates. Tenant names and rents stay.</div><div class="btns"><button class="bt x" id="newMonth">Start new month</button></div></div><div class="card"><b>${cfg.url?"Connected to your sheet":"This phone only"}</b><div class="ln">${cfg.url?"Changes save to the App tab. Press Sync at the top to bring in sheet edits.":"Nothing is sent to Excel yet. Connecting the sheet replaces what is typed here."}</div><div class="btns"><button class="bt x" id="disc">${cfg.url?"Disconnect this phone":"Connect the sheet"}</button></div></div>`}
+function render(){status=status;
+ $("app").innerHTML=`<div class="top"><svg  viewBox="0 0 200 200" width="46" height="46" role="img" aria-label="AJ Mass logo"><polygon points="100,8 180,54 180,146 100,192 20,146 20,54" fill="none" stroke="#F2B134" stroke-width="10" stroke-linejoin="round"/><polyline points="56,92 100,58 144,92" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><text x="66" y="156" text-anchor="middle" font-family="Arial Narrow,Arial,sans-serif" font-weight="700" font-size="64" fill="#F2B134">A</text><text x="134" y="156" text-anchor="middle" font-family="Arial Narrow,Arial,sans-serif" font-weight="700" font-size="64" fill="#F2B134">M</text></svg><div class="tb"><div class="hn">AJ MASS</div><div class="hs2">Thiruvanmiyur · Chennai</div></div><button class="sync" id="syncBtn">${esc(status||"Sync")}</button></div>`+(!cfg?vSetup():tab=="rooms"?(room?vRoom():vRooms()):tab=="dues"?vDues():tab=="daily"?vDaily():vSum());
+ $("tabs").hidden=!cfg;$("tabs").style.display=cfg?"":"none";
+ const T=[["rooms","🏠","Home"],["dues","💰","Dues"],["daily","📒","Daily"],["sum","📊","Summary"]];
+ $("tabs").innerHTML='<div class="pill">'+T.map(([k,i,t])=>`<button class="${tab==k?"on":""}" data-tab="${k}"><span>${i}</span>${t}</button>`).join("")+'</div><button class="fab" data-fab="1" aria-label="Fill a free bed">+</button>'}
+function openSheet(n){const b=beds.find(x=>x.n==n);cur=n;const ph=(b.phone||"").replace(/\D/g,"").slice(-10);
+ const msg=encodeURIComponent("Hi "+(b.name||"")+", this is AJ Mass. Your rent balance of "+inr(miss(b))+" is pending. Please pay when you can. Thank you.");
+ $("sheetWrap").innerHTML=`<div class="sheet"><div class="sh"><span>Bed ${n} · Room ${esc(b.room)}</span><button class="bt" data-close="1">✕</button></div>
+ <div class="note ${cls(b)}">${!occ(b)?"VACANT – add the tenant details and tap Save to fill this bed.":miss(b)?"Not fully paid: "+inr(miss(b))+" still due.":"Rent paid in full ✓"}</div>
+ <label>Tenant name</label><input id="sName" value="${esc(b.name)}" placeholder="Name">
+ <label>Phone</label><input id="sPhone" inputmode="tel" value="${esc(b.phone)}" placeholder="Phone number">
+ <div class="row2"><div><label>Monthly rent ₹ (4000 / 6500 / 7500)</label><input id="sRent" type="number" min="0" list="pl" value="${occ(b)?b.rent:""}"></div><div><label>Paid so far ₹</label><input id="sPaid" type="number" min="0" value="${occ(b)?(b.paid||0):""}"></div></div>
+ <label>When will he pay the balance?</label><input id="sDue" type="date" value="${esc(b.due||"")}">
+ ${occ(b)?`<label>Add a payment received now ₹</label><div class="row2"><input id="sAdd" type="number" min="0" placeholder="Amount"><button class="bt g" id="sAddBtn">+ Add payment</button></div>`:""}
+ <div class="btns"><button class="bt p" id="sSave">Save</button>${occ(b)&&miss(b)?`<button class="bt" id="sFull">Mark paid in full</button>`:""}${ph?`<a class="bt" href="tel:+91${ph}">📞 Call</a>`:""}${ph&&miss(b)?`<a class="bt" target="_blank" rel="noopener" href="https://wa.me/91${ph}?text=${msg}">WhatsApp reminder</a>`:""}${occ(b)||b.name?`<button class="bt x" id="sVac">Vacate bed</button>`:""}</div></div>`;
+ $("sheetWrap").style.display="flex"}
+const closeSheet=()=>{$("sheetWrap").style.display="none";cur=null};
+
+const KEY="ajmass-v1",FL=["name","phone","rent","paid","due"];
+let cfg=null,base={beds:[],log:[],exp:0},busy=false,again=false,setupErr="";
+const copy=x=>JSON.parse(JSON.stringify(x)),same=(a,b)=>!!a&&!!b&&FL.every(k=>String(a[k]??"")===String(b[k]??""));
+const J=x=>JSON.stringify(x??null),byDate=L=>Object.fromEntries(L.map(e=>[e.date,e]));
+const cleanBed=b=>({n:Number(b.n),room:String(b.room),name:String(b.name??""),phone:String(b.phone??""),rent:Number(b.rent)||0,paid:Number(b.paid)||0,due:/^\d{4}-\d\d-\d\d$/.test(b.due)?b.due:""});
+const cleanLog=e=>({date:String(e.date),occ:+e.occ||0,vac:+e.vac||0,vacBeds:(e.vacBeds||[]).map(Number),missing:+e.missing||0,collected:+e.collected||0,spent:+e.spent||0,enq:+e.enq||0,visits:+e.visits||0,joined:+e.joined||0,notes:String(e.notes??"")});
+const typing=()=>document.activeElement&&document.activeElement.tagName=="INPUT";
+function keep(){try{localStorage.setItem(KEY,JSON.stringify({cfg,beds,log,exp,base}))}catch(e){}}
+function changes(){const B=Object.fromEntries(base.beds.map(b=>[b.n,b])),o=byDate(base.log),l=byDate(log);
+ return{beds:beds.filter(b=>B[b.n]&&!same(b,B[b.n])).map(b=>({n:b.n,was:copy(B[b.n]),now:copy(b)})),
+  logs:[...new Set([...Object.keys(o),...Object.keys(l)])].filter(d=>J(o[d])!==J(l[d])).map(d=>({date:d,entry:copy(l[d]??null)})),
+  exp:Number(exp)===Number(base.exp)?null:Number(exp)}}
+const dirty=()=>{const c=changes();return c.beds.length||c.logs.length||c.exp!==null};
+async function call(c,body){let t;
+ try{const ctl=new AbortController(),h=setTimeout(()=>ctl.abort(),45000);const r=await fetch(c.url,{method:"POST",body:JSON.stringify({key:c.key,...body}),signal:ctl.signal});t=await r.text();clearTimeout(h)}catch(e){throw Error("Could not reach the sheet. Check your internet, then try again.")}
+ let d;try{d=JSON.parse(t)}catch(e){throw Error("The link did not answer correctly. In Apps Script, set access to Anyone.")}
+ if(!d.ok)throw Error(d.error||"The sheet refused the request");return d}
+function apply(d,sent){const S=Object.fromEntries(sent.beds.map(x=>[x.n,x.now])),L=Object.fromEntries(beds.map(b=>[b.n,b])),B=Object.fromEntries(base.beds.map(b=>[b.n,b])),bad=new Set(d.conflicts||[]),nb=[],bb=[];
+ for(const raw of d.beds){const s=cleanBed(raw),l=L[s.n],b=B[s.n];
+  if(!l||!b||bad.has(s.n)){nb.push(s);bb.push({...s})}
+  else if(S[s.n]){bb.push({...s});nb.push(same(l,S[s.n])?s:l)}
+  else if(!same(l,b)||(cur===s.n&&!same(b,s))){nb.push(l);bb.push(b)}   // edited here, or open on screen: keep, let the sheet check it
+  else{nb.push(s);bb.push({...s})}}
+ const sv=byDate(d.log.map(cleanLog)),lo=byDate(log),bo=byDate(base.log),sl=Object.fromEntries(sent.logs.map(x=>[x.date,x.entry])),out={...sv};
+ for(const k of new Set([...Object.keys(lo),...Object.keys(bo)])){const ref=k in sl?sl[k]:bo[k];if(J(lo[k])!==J(ref)){if(lo[k])out[k]=lo[k];else delete out[k]}}
+ const eref=sent.exp!==null?sent.exp:base.exp;if(Number(exp)===Number(eref))exp=Number(d.exp)||0;
+ beds=nb;log=Object.values(out);base={beds:bb,log:Object.values(sv),exp:Number(d.exp)||0}}
+async function sync(){
+ if(!cfg)return;if(!cfg.url){status="This phone only";keep();if(!cur&&!typing())render();return}
+ if(busy){again=true;return}busy=true;status="Syncing…";const sb=$("syncBtn");if(sb)sb.textContent=status;
+ const sent=changes();
+ try{const d=await call(cfg,{action:"sync",...sent});apply(d,sent);status="Synced ✓";
+  if((d.conflicts||[]).length)toast("Bed "+d.conflicts.join(", ")+" was changed in the sheet. Showing the sheet version, please re-enter.",7000);else if(sent.beds.length||sent.logs.length||sent.exp!==null)toast("Saved to sheet ✓")}
+ catch(e){again=false;status=dirty()?"Not saved, tap to retry":"Sync failed, retry";toast(e.message,5000)}
+ busy=false;keep();if(!cur&&!typing())render();else if($("syncBtn"))$("syncBtn").textContent=status;
+ if(again){again=false;if(dirty())sync()}}
+function save(){keep();clearTimeout(timer);if(cfg&&cfg.url)status="Saving…";timer=setTimeout(sync,500);if(cfg&&!cfg.url)toast("Saved on this phone")}
+function vSetup(){return `<div class="setup"><h2>Open AJ Mass</h2><div class="sub">Do this once on each phone. The link and password come from your Google Sheet.</div><form id="cf"><label for="cu">Apps Script link</label><input id="cu" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"><label for="ck">Password (in the App Settings tab)</label><input id="ck" type="password" autocomplete="current-password"><div class="err" role="alert">${esc(setupErr)}</div><div class="btns"><button class="bt p">Connect</button><button type="button" class="bt" id="loc">Use on this phone only</button></div></form></div>`}
+document.addEventListener("submit",async e=>{if(e.target.id!="cf")return;e.preventDefault();const c={url:$("cu").value.trim(),key:$("ck").value.trim()},er=$("app").querySelector(".err");
+ if(!/^https:\/\/script\.google\.com\/(a\/)?macros\/[\w./-]+\/exec$/.test(c.url)){er.textContent="That link should start with https://script.google.com/ and end with /exec";return}
+ er.textContent="Connecting…";
+ try{const d=await call(c,{action:"sync",beds:[],logs:[],exp:null});beds=d.beds.map(cleanBed);log=d.log.map(cleanLog);exp=Number(d.exp)||0;base=copy({beds,log,exp});cfg=c;status="Synced ✓";keep();render()}catch(x){er.textContent=x.message}});
+document.addEventListener("click",e=>{const t=e.target,c=s=>t.closest&&t.closest(s),g=i=>$(i);
+ let x;
+ if(t.id=="syncBtn"){sync();return}
+ if(t.id=="loc"){cfg={url:""};beds=INIT.map(b=>({...b}));log=[];exp=0;base=copy({beds,log,exp});status="This phone only";keep();render();return}
+ if(t.id=="disc"){if(cfg.url&&dirty()){toast("Some changes are not saved yet. Press Sync first.",4000);return}if(twice("disc",t,"Tap again to confirm")){try{localStorage.removeItem(KEY)}catch(e){}cfg=null;beds=INIT.map(b=>({...b}));log=[];exp=0;status="";tab="rooms";render()}return}
+ if(t.id=="sheetWrap"||c("[data-close]")){closeSheet();return}
+ if(c("[data-fab]")){openFree();return}
+ if(x=c("[data-fl]")){fl=x.dataset.fl;render();if(x.dataset.go){const r=$("rl");r&&r.scrollIntoView({behavior:"smooth"})}return}
+ if(x=c("[data-bed]")){openSheet(+x.dataset.bed);return}
+ if(x=c("[data-room]")){room=x.dataset.room;render();scrollTo(0,0);return}
+ if(c("[data-back]")){room=null;render();return}
+ if(x=c("[data-tab]")){tab=x.dataset.tab;room=null;render();scrollTo(0,0);return}
+ const b=cur&&beds.find(y=>y.n==cur);
+ if(t.id=="sSave"&&b){b.name=g("sName").value.trim();b.phone=g("sPhone").value.trim();b.rent=Number(g("sRent").value)||0;b.paid=b.rent?(Number(g("sPaid").value)||0):0;b.due=b.rent&&b.paid<b.rent?g("sDue").value:"";closeSheet();render();save();return}
+ if(t.id=="sAddBtn"&&b){const a=Number(g("sAdd").value)||0;if(a>0){b.paid=(Number(b.paid)||0)+a;if(b.paid>=b.rent)b.due="";const n=cur;render();save();openSheet(n)}return}
+ if(t.id=="sFull"&&b){b.paid=b.rent;b.due="";closeSheet();render();save();return}
+ if(t.id=="sVac"&&b){if(twice("v"+b.n,t,"Tap again to vacate")){b.name="";b.phone="";b.rent=0;b.paid=0;b.due="";closeSheet();render();save()}return}
+ if(t.id=="newMonth"){if(twice("nm",t,"Tap again to confirm")){beds.forEach(y=>{y.paid=0;y.due=""});render();save()}return}
+ if(x=c("[data-ld]")){if(twice("l"+x.dataset.ld,x,"Tap again")){log=log.filter(y=>y.date!=x.dataset.ld);render();save()}return}
+ if(t.id=="logSave"){const n=i=>Number(g(i).value)||0,date=g("ld").value;if(!date)return;const o=beds.filter(occ);log=log.filter(y=>y.date!=date);
+  log.push({date,occ:o.length,vac:beds.length-o.length,vacBeds:beds.filter(y=>!occ(y)).map(y=>y.n),missing:o.reduce((s,y)=>s+miss(y),0),collected:n("lc"),spent:n("le"),enq:n("lq"),visits:n("lv"),joined:n("lj"),notes:g("ln").value.trim()});render();save()}
+});
+document.addEventListener("input",e=>{if(e.target.id=="q"){qs=e.target.value;$("rl").innerHTML=roomsList()}});
+document.addEventListener("change",e=>{if(e.target.id=="exp"){exp=Number(e.target.value)||0;save()}});
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.cfg){cfg=d.cfg;beds=d.beds.map(cleanBed);log=d.log.map(cleanLog);exp=Number(d.exp)||0;base=d.base}}catch(e){}
+render();sync();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
+</script></body></html>
