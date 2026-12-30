@@ -92,9 +92,9 @@ const INIT=Object.entries(ROOMS).flatMap(([room,ns])=>ns.map(n=>({n,room,name:""
 let beds=INIT.map(b=>({...b})),exp=0,log=[],tab="rooms",room=null,cur=null,doc=null,timer=null,armed=null,status="",fl="all",qs="";
 const $=i=>document.getElementById(i);
 const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN");
-const occ=b=>Number(b.rent)>0,miss=b=>occ(b)?Math.max(Number(b.rent)-Number(b.paid||0),0):0;
-const cls=b=>!occ(b)?"vac":miss(b)>0?"due":"paid";
-const lbl=b=>!occ(b)?"Vacant":miss(b)==0?"Paid":Number(b.paid)>0?"Part paid":"Not paid";
+const occ=b=>!!String(b.name||"").trim()||Number(b.rent)>0,miss=b=>occ(b)?Math.max(Number(b.rent)-Number(b.paid||0),0):0;
+const cls=b=>!occ(b)?"vac":miss(b)>0||!Number(b.rent)?"due":"paid";
+const lbl=b=>!occ(b)?"Vacant":!Number(b.rent)?"Set rent":miss(b)==0?"Paid":Number(b.paid)>0?"Part paid":"Not paid";
 const today=()=>new Date().toLocaleDateString("en-CA");
 const fd=d=>new Date(d+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"});
 function dueInfo(b){if(!miss(b))return null;if(!b.due)return{t:"No pay date",c:"n"};const t=today();return b.due<t?{t:"Overdue · was "+fd(b.due),c:"o"}:b.due==t?{t:"Pays today",c:"t"}:{t:"Will pay "+fd(b.due),c:"u"}}
@@ -102,7 +102,7 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const twice=(k,el,l)=>{if(armed==k){armed=null;return true}armed=k;const o=el.textContent;el.textContent=l;setTimeout(()=>{if(armed==k){armed=null;el.textContent=o}},4000);return false};
 function bedCard(b){const di=dueInfo(b),c=cls(b);
  return `<button class="bc ${c}" data-bed="${b.n}"><div class="bn">${b.n}</div><div class="bm"><div class="nm">${occ(b)?esc(b.name||"(no name)"):"VACANT"}</div>`+
- (occ(b)?`<div class="ln">${inr(b.rent)} per month · paid ${inr(b.paid)}</div><div class="pb"><i style="width:${Math.min(100,Math.round((b.paid||0)/b.rent*100))}%"></i></div>`:`<div class="ln">Free bed · tap to fill</div>`)+
+ (occ(b)?`<div class="ln">${inr(b.rent)} per month · paid ${inr(b.paid)}</div><div class="pb"><i style="width:${Math.min(100,Math.round((b.paid||0)/(b.rent||1)*100))}%"></i></div>`:`<div class="ln">Free bed · tap to fill</div>`)+
  `</div><div class="br"><span class="chip ${c}">${lbl(b)}</span>${occ(b)&&miss(b)?`<div class="ln" style="margin-top:4px">Due ${inr(miss(b))}</div>`:""}${di?`<div class="dc ${di.c}">${di.t}</div>`:""}</div></button>`}
 function roomCard(r){const bs=beds.filter(b=>b.room==r),fr=bs.filter(b=>!occ(b)).length,dm=bs.reduce((s,b)=>s+miss(b),0);
  return `<button class="rc f${esc(r[0])}" data-room="${esc(r)}"><b>Room ${esc(r)}</b><small>${bs.length-fr} of ${bs.length} filled</small><div class="dots">${bs.map(b=>`<span class="dt ${cls(b)}"></span>`).join("")}</div><span class="tag ${fr?"r":"g"}">${fr?fr+" bed"+(fr>1?"s":"")+" free":"Full"}</span>${dm?`<div class="tag a">${inr(dm)} due</div>`:""}</button>`}
@@ -137,7 +137,7 @@ function vDues(){const L=beds.filter(b=>miss(b)>0).sort((a,b)=>(a.due||"9999").l
 function vDaily(){const L=[...log].sort((a,b)=>b.date.localeCompare(a.date));
  return `<h2>Daily log</h2><div class="sub">Beds filled and free are saved automatically with each entry.</div><div class="card"><div class="lf"><div><label>Date</label><input id="ld" type="date" value="${today()}"></div><div><label>Collected today ₹</label><input id="lc" type="number" min="0"></div><div><label>Spent today ₹</label><input id="le" type="number" min="0"></div><div><label>Enquiries</label><input id="lq" type="number" min="0"></div><div><label>Visits</label><input id="lv" type="number" min="0"></div><div><label>Joined</label><input id="lj" type="number" min="0"></div><div class="w"><label>Notes</label><input id="ln"></div></div><div class="btns"><button class="bt p" id="logSave">Save today</button></div></div>`+
  (L.length?L.map(e=>`<div class="card"><div class="kv"><b>${fd(e.date)} ${e.date.slice(0,4)}</b><button class="bt x" data-ld="${esc(e.date)}">Delete</button></div><div class="kv"><span>Occupied / free</span><span>${e.occ} / ${e.vac}</span></div><div class="kv"><span>Rent due that day</span><span>${inr(e.missing)}</span></div><div class="kv"><span>Collected / spent</span><span>${inr(e.collected)} / ${inr(e.spent)}</span></div><div class="kv"><span>Enquiries · visits · joined</span><span>${e.enq||0} · ${e.visits||0} · ${e.joined||0}</span></div><div class="kv"><span>Free beds</span><span style="text-align:right;max-width:60%">${esc((e.vacBeds||[]).join(", "))}</span></div>${e.notes?`<div class="ln" style="margin-top:6px">${esc(e.notes)}</div>`:""}</div>`).join(""):'<div class="empty">No daily records yet.</div>')}
-function vSum(){const o=beds.filter(occ),ex=o.reduce((s,b)=>s+Number(b.rent),0),col=o.reduce((s,b)=>s+Number(b.paid||0),0),avg=o.length?ex/o.length:0,be=avg?Math.ceil(exp/avg):0;
+function vSum(){const o=beds.filter(occ),ex=o.reduce((s,b)=>s+Number(b.rent),0),col=o.reduce((s,b)=>s+Number(b.paid||0),0),avg=o.filter(b=>Number(b.rent)>0).length?ex/o.filter(b=>Number(b.rent)>0).length:0,be=avg?Math.ceil(exp/avg):0;
  return `<h2>Summary</h2><div class="sub">This month</div><div class="card"><div class="kv"><span>Occupied beds</span><b>${o.length} / ${beds.length}</b></div><div class="kv"><span>Free beds</span><b>${beds.length-o.length}</b></div><div class="kv"><span>Expected rent</span><b>${inr(ex)}</b></div><div class="kv"><span>Collected so far</span><b>${inr(col)}</b></div><div class="kv"><span>Still to collect</span><b style="color:var(--amb)">${inr(ex-col)}</b></div><div class="kv"><span>Monthly expenses</span><b>${inr(exp)}</b></div><div class="kv"><span>Expected surplus</span><b style="color:${ex-exp<0?"var(--red)":"var(--grn)"}">${inr(ex-exp)}</b></div><div class="kv"><span>Break-even tenants</span><b>${be} (${o.length>=be?o.length-be+" above":be-o.length+" short"})</b></div></div>
  <div class="card"><label class="ln">Monthly expenses ₹</label><input id="exp" type="number" min="0" value="${exp}"></div>
  <div class="card"><b>New month</b><div class="ln">Sets every tenant’s “paid” back to 0 and clears pay dates. Tenant names and rents stay.</div><div class="btns"><button class="bt x" id="newMonth">Start new month</button></div></div><div class="card"><b>${cfg.url?"Connected to your sheet":"This phone only"}</b><div class="ln">${cfg.url?"Changes save to the App tab. Press Sync at the top to bring in sheet edits.":"Nothing is sent to Excel yet. Connecting the sheet replaces what is typed here."}</div><div class="btns"><button class="bt x" id="disc">${cfg.url?"Disconnect this phone":"Connect the sheet"}</button></div></div>`}
@@ -149,10 +149,10 @@ function render(){status=status;
 function openSheet(n){const b=beds.find(x=>x.n==n);cur=n;const ph=(b.phone||"").replace(/\D/g,"").slice(-10);
  const msg=encodeURIComponent("Hi "+(b.name||"")+", this is AJ Mass. Your rent balance of "+inr(miss(b))+" is pending. Please pay when you can. Thank you.");
  $("sheetWrap").innerHTML=`<div class="sheet"><div class="sh"><span>Bed ${n} · Room ${esc(b.room)}</span><button class="bt" data-close="1">✕</button></div>
- <div class="note ${cls(b)}">${!occ(b)?"VACANT – add the tenant details and tap Save to fill this bed.":miss(b)?"Not fully paid: "+inr(miss(b))+" still due.":"Rent paid in full ✓"}</div>
+ <div class="note ${cls(b)}">${!occ(b)?"VACANT – add the tenant details and tap Save to fill this bed.":!Number(b.rent)?"Rent is not set. Enter the monthly rent and tap Save.":miss(b)?"Not fully paid: "+inr(miss(b))+" still due.":"Rent paid in full ✓"}</div>
  <label>Tenant name</label><input id="sName" value="${esc(b.name)}" placeholder="Name">
  <label>Phone</label><input id="sPhone" inputmode="tel" value="${esc(b.phone)}" placeholder="Phone number">
- <div class="row2"><div><label>Monthly rent ₹ (4000 / 6500 / 7500)</label><input id="sRent" type="number" min="0" list="pl" value="${occ(b)?b.rent:""}"></div><div><label>Paid so far ₹</label><input id="sPaid" type="number" min="0" value="${occ(b)?(b.paid||0):""}"></div></div>
+ <div class="row2"><div><label>Monthly rent ₹ (4000 / 6500 / 7500)</label><input id="sRent" type="number" min="0" list="pl" value="${b.rent||""}"></div><div><label>Paid so far ₹</label><input id="sPaid" type="number" min="0" value="${occ(b)?(b.paid||0):""}"></div></div>
  <label>When will he pay the balance?</label><input id="sDue" type="date" value="${esc(b.due||"")}">
  ${occ(b)?`<label>Add a payment received now ₹</label><div class="row2"><input id="sAdd" type="number" min="0" placeholder="Amount"><button class="bt g" id="sAddBtn">+ Add payment</button></div>`:""}
  <div class="btns"><button class="bt p" id="sSave">Save</button>${occ(b)&&miss(b)?`<button class="bt" id="sFull">Mark paid in full</button>`:""}${ph?`<a class="bt" href="tel:+91${ph}">📞 Call</a>`:""}${ph&&miss(b)?`<a class="bt" target="_blank" rel="noopener" href="https://wa.me/91${ph}?text=${msg}">WhatsApp reminder</a>`:""}${occ(b)||b.name?`<button class="bt x" id="sVac">Vacate bed</button>`:""}</div></div>`;
@@ -214,8 +214,8 @@ document.addEventListener("click",e=>{const t=e.target,c=s=>t.closest&&t.closest
  if(c("[data-back]")){room=null;render();return}
  if(x=c("[data-tab]")){tab=x.dataset.tab;room=null;render();scrollTo(0,0);return}
  const b=cur&&beds.find(y=>y.n==cur);
- if(t.id=="sSave"&&b){b.name=g("sName").value.trim();b.phone=g("sPhone").value.trim();b.rent=Number(g("sRent").value)||0;b.paid=b.rent?(Number(g("sPaid").value)||0):0;b.due=b.rent&&b.paid<b.rent?g("sDue").value:"";closeSheet();render();save();return}
- if(t.id=="sAddBtn"&&b){const a=Number(g("sAdd").value)||0;if(a>0){b.paid=(Number(b.paid)||0)+a;if(b.paid>=b.rent)b.due="";const n=cur;render();save();openSheet(n)}return}
+ if(t.id=="sSave"&&b){if(!(Number(g("sRent").value)>0)&&Number(g("sPaid").value)>0){toast("Enter the monthly rent first",3000);return}b.name=g("sName").value.trim();b.phone=g("sPhone").value.trim();b.rent=Number(g("sRent").value)||0;b.paid=b.rent?(Number(g("sPaid").value)||0):0;b.due=b.rent&&b.paid<b.rent?g("sDue").value:"";closeSheet();render();save();return}
+ if(t.id=="sAddBtn"&&b){if(!Number(b.rent)){toast("Enter the monthly rent and tap Save first",3000);return}const a=Number(g("sAdd").value)||0;if(a>0){b.paid=(Number(b.paid)||0)+a;if(b.paid>=b.rent)b.due="";const n=cur;render();save();openSheet(n)}return}
  if(t.id=="sFull"&&b){b.paid=b.rent;b.due="";closeSheet();render();save();return}
  if(t.id=="sVac"&&b){if(twice("v"+b.n,t,"Tap again to vacate")){b.name="";b.phone="";b.rent=0;b.paid=0;b.due="";closeSheet();render();save()}return}
  if(t.id=="newMonth"){if(twice("nm",t,"Tap again to confirm")){beds.forEach(y=>{y.paid=0;y.due=""});render();save()}return}
